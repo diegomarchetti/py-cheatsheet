@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐍 Guida Python + Git - venv & Version Control</title>
+    <style>
+        :root {
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #16213e;
+            --bg-code: #0f1419;
+            --text-primary: #e4e4e7;
+            --text-secondary: #a1a1aa;
+            --accent: #6366f1;
+            --accent-hover: #818cf8;
+            --border: #27272a;
+            --highlight: rgba(99, 102, 241, 0.3);
+            --success: #22c55e;
+            --warning: #eab308;
+            --menu-width: 280px;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-code: #1e1e1e;
+            --text-primary: #18181b;
+            --text-secondary: #52525b;
+            --accent: #4f46e5;
+            --accent-hover: #6366f1;
+            --border: #e4e4e7;
+            --highlight: rgba(79, 70, 229, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            background: var(--bg-secondary);
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .theme-toggle {
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+
+        .theme-toggle:hover {
+            background: var(--accent);
+            transform: scale(1.05);
+        }
+
+        .menu-toggle {
+            display: none;
+            background: var(--accent);
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        /* Search Bar */
+        .search-container {
+            position: relative;
+            flex: 1;
+            max-width: 400px;
+            margin: 0 2rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 70px;
+            left: 0;
+            width: var(--menu-width);
+            height: calc(100vh - 70px);
+            background: var(--bg-secondary);
+            border-right: 2px solid var(--border);
+            overflow-y: auto;
+            padding: 2rem 0;
+            transition: transform 0.3s;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 4px;
+        }
+
+        .nav-section {
+            margin-bottom: 2rem;
+        }
+
+        .nav-section-title {
+            padding: 0 1.5rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+        }
+
+        .nav-link {
+            display: block;
+            padding: 0.75rem 1.5rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-link:hover {
+            background: var(--bg-primary);
+            color: var(--accent);
+            border-left-color: var(--accent);
+        }
+
+        .nav-link.active {
+            background: var(--bg-primary);
+            color: var(--accent);
+            border-left-color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--menu-width);
+            margin-top: 70px;
+            padding: 3rem;
+            max-width: 900px;
+        }
+
+        section {
+            margin-bottom: 4rem;
+            scroll-margin-top: 90px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        p {
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        ul, ol {
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        /* Code blocks */
+        code {
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            background: var(--bg-code);
+            color: #a6e3a1;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        pre {
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            overflow-x: auto;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+            display: block;
+            line-height: 1.8;
+            color: #a6e3a1;
+        }
+
+        /* Special blocks */
+        .info-box {
+            background: rgba(99, 102, 241, 0.1);
+            border-left: 4px solid var(--accent);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .info-box strong {
+            color: var(--accent);
+        }
+
+        .warning-box {
+            background: rgba(234, 179, 8, 0.1);
+            border-left: 4px solid var(--warning);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .warning-box strong {
+            color: var(--warning);
+        }
+
+        .success-box {
+            background: rgba(34, 197, 94, 0.1);
+            border-left: 4px solid var(--success);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .success-box strong {
+            color: var(--success);
+        }
+
+        /* Command examples */
+        .command-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Highlight search results */
+        .highlight {
+            background: var(--highlight);
+            padding: 0.1rem 0.2rem;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 2rem 1.5rem;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .search-container {
+                margin: 0 1rem;
+                max-width: 200px;
+            }
+
+            header {
+                padding: 0 1rem;
+            }
+
+            .header-title {
+                font-size: 1.2rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            h2 {
+                font-size: 1.6rem;
+            }
+        }
+
+        /* Table styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: var(--bg-code);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background: var(--bg-primary);
+        }
+
+        /* Scroll to top button */
+        .scroll-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--accent);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s;
+        }
+
+        .scroll-top:hover {
+            background: var(--accent-hover);
+            transform: translateY(-5px);
+        }
+
+        .scroll-top.visible {
+            display: flex;
+        }
+    </style>
+</head>
+<body data-theme="dark">
+    <!-- Header -->
+    <header>
+        <button class="menu-toggle" id="menuToggle">☰</button>
+        <div class="header-title">
+            <span>🐍</span>
+            <span>Guida Python + Git</span>
+        </div>
+        <div class="header-controls">
+            <div class="search-container">
+                <span class="search-icon">🔍</span>
+                <input type="text" class="search-input" id="searchInput" placeholder="Cerca nella guida...">
+            </div>
+            <button class="theme-toggle" id="themeToggle">🌙</button>
+        </div>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" id="sidebar">
+        <div class="nav-section">
+            <div class="nav-section-title">📚 Introduzione</div>
+            <a href="#intro" class="nav-link">Panoramica</a>
+            <a href="#requirements" class="nav-link">Requisiti</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">🐍 Python & venv</div>
+            <a href="#setup-project" class="nav-link">Setup Progetto</a>
+            <a href="#create-venv" class="nav-link">Creare venv</a>
+            <a href="#activate-venv" class="nav-link">Attivare venv</a>
+            <a href="#install-packages" class="nav-link">Installare Librerie</a>
+            <a href="#requirements" class="nav-link">Requirements.txt</a>
+            <a href="#manage-packages" class="nav-link">Gestire Pacchetti</a>
+            <a href="#deactivate-venv" class="nav-link">Disattivare venv</a>
+            <a href="#recreate-env" class="nav-link">Ricreare Ambiente</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">📝 Git Version Control</div>
+            <a href="#git-init" class="nav-link">Inizializzare Git</a>
+            <a href="#git-status" class="nav-link">Stato e Diff</a>
+            <a href="#git-commit" class="nav-link">Salvare Modifiche</a>
+            <a href="#git-log" class="nav-link">Storico Commit</a>
+            <a href="#git-restore" class="nav-link">Ripristinare File</a>
+            <a href="#git-reset" class="nav-link">Tornare Indietro</a>
+            <a href="#git-branch" class="nav-link">Branch e Feature</a>
+            <a href="#git-remote" class="nav-link">GitHub/GitLab</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">⚡ Best Practices</div>
+            <a href="#project-structure" class="nav-link">Struttura Progetto</a>
+            <a href="#commit-messages" class="nav-link">Messaggi Commit</a>
+            <a href="#workflow" class="nav-link">Workflow Consigliato</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">🚀 Quick Start</div>
+            <a href="#quick-start" class="nav-link">Comandi Rapidi</a>
+            <a href="#troubleshooting" class="nav-link">Troubleshooting</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Intro Section -->
+        <section id="intro">
+            <h1>🐍 Guida Completa Python + Git</h1>
+            <p>Questa guida è il tuo riferimento rapido per iniziare e gestire progetti Python in modo professionale, utilizzando ambienti virtuali (venv) per isolare le dipendenze e Git per il version control.</p>
+            
+            <div class="info-box">
+                <strong>💡 Perché questa guida?</strong><br>
+                Ogni progetto Python dovrebbe essere isolato con le proprie dipendenze. Git ti permette di tracciare le modifiche e tornare indietro quando qualcosa va storto. Questa guida ti mostra come fare entrambe le cose in modo semplice e efficace.
+            </div>
+        </section>
+
+        <!-- Requirements -->
+        <section id="requirements">
+            <h2>✅ Requisiti</h2>
+            <p>Prima di iniziare, assicurati di avere installato:</p>
+            <ul>
+                <li><strong>Python 3.8+</strong> (consigliato 3.13) - <a href="https://www.python.org/downloads/" style="color: var(--accent);">Download</a></li>
+                <li><strong>Git</strong> - <a href="https://git-scm.com/downloads" style="color: var(--accent);">Download</a></li>
+                <li><strong>Visual Studio Code</strong> (opzionale ma consigliato) - <a href="https://code.visualstudio.com/" style="color: var(--accent);">Download</a></li>
+            </ul>
+
+            <div class="command-title">🔍 Verifica installazioni:</div>
+            <pre><code># Verifica Python
+python --version
+
+# Verifica Git
+git --version</code></pre>
+        </section>
+
+        <!-- Setup Project -->
+        <section id="setup-project">
+            <h2>📁 1. Setup Iniziale del Progetto</h2>
+            
+            <h3>Creare la cartella del progetto</h3>
+            <p>Organizza i tuoi progetti in una cartella dedicata:</p>
+            <pre><code># Windows
+D:\ProgettiPython\NOME_PROGETTO\
+
+# Linux/Mac
+~/progetti-python/nome_progetto/</code></pre>
+
+            <h3>Aprire il terminale nella cartella</h3>
+            <div class="info-box">
+                <strong>🪟 Windows:</strong><br>
+                In Esplora File → Entra nella cartella → Click sulla barra dell'indirizzo → Scrivi <code>cmd</code> o <code>powershell</code> → Invio
+            </div>
+
+            <div class="info-box">
+                <strong>🐧 Linux/Mac:</strong><br>
+                Apri il terminale e usa: <code>cd ~/progetti-python/nome_progetto</code>
+            </div>
+        </section>
+
+        <!-- Create venv -->
+        <section id="create-venv">
+            <h2>🔧 2. Creare l'Ambiente Virtuale (venv)</h2>
+            <p>Un ambiente virtuale isola le dipendenze di ogni progetto, evitando conflitti tra versioni diverse delle librerie.</p>
+
+            <div class="success-box">
+                <strong>✅ Best Practice:</strong> Una venv per ogni progetto!
+            </div>
+
+            <div class="command-title">Crea la venv nella cartella del progetto:</div>
+            <pre><code>python -m venv .venv</code></pre>
+
+            <p>Questo crea una cartella <code>.venv</code> che conterrà:</p>
+            <ul>
+                <li>Una copia isolata di Python</li>
+                <li>Il package manager pip</li>
+                <li>Tutte le librerie che installerai</li>
+            </ul>
+        </section>
+
+        <!-- Activate venv -->
+        <section id="activate-venv">
+            <h2>▶️ 3. Attivare l'Ambiente Virtuale</h2>
+            <p>Devi attivare la venv ogni volta che lavori sul progetto.</p>
+
+            <h3>🪟 Windows CMD</h3>
+            <pre><code>.\.venv\Scripts\activate</code></pre>
+
+            <h3>🔵 Windows PowerShell</h3>
+            <pre><code>.\.venv\Scripts\Activate.ps1</code></pre>
+
+            <div class="warning-box">
+                <strong>⚠️ PowerShell blocca gli script?</strong><br>
+                Esegui questo comando una volta sola:
+                <pre><code>Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned</code></pre>
+            </div>
+
+            <h3>🐧 Linux/Mac</h3>
+            <pre><code>source .venv/bin/activate</code></pre>
+
+            <div class="success-box">
+                <strong>✅ Venv attiva!</strong><br>
+                Vedrai <code>(.venv)</code> all'inizio della riga del terminale.
+            </div>
+        </section>
+
+        <!-- Install Packages -->
+        <section id="install-packages">
+            <h2>📦 4. Installare Librerie</h2>
+            <p>Con la venv attiva, installa le librerie necessarie per il tuo progetto.</p>
+
+            <div class="command-title">Sintassi base:</div>
+            <pre><code>pip install nome_libreria</code></pre>
+
+            <div class="command-title">Esempi comuni:</div>
+            <pre><code># Librerie singole
+pip install requests
+pip install pillow
+pip install flet
+
+# Installare più librerie contemporaneamente
+pip install requests pillow flet pandas
+
+# Installare una versione specifica
+pip install django==4.2.0
+
+# Installare l'ultima versione disponibile
+pip install --upgrade requests</code></pre>
+        </section>
+
+        <!-- Manage Packages -->
+        <section id="manage-packages">
+            <h2>🔍 5. Gestire i Pacchetti</h2>
+            
+            <h3>Vedere i pacchetti installati</h3>
+            <pre><code># Lista tutti i pacchetti
+pip list
+
+# Lista in formato requirements
+pip freeze</code></pre>
+
+            <h3>Informazioni su un pacchetto</h3>
+            <pre><code>pip show nome_libreria</code></pre>
+
+            <h3>Aggiornare pip stesso</h3>
+            <pre><code># Windows
+python -m pip install --upgrade pip
+
+# Linux/Mac
+pip install --upgrade pip</code></pre>
+
+            <h3>Disinstallare un pacchetto</h3>
+            <pre><code>pip uninstall nome_libreria</code></pre>
+
+            <h3>Cercare pacchetti</h3>
+            <pre><code># Cerca su PyPI (online)
+pip search termine_ricerca
+
+# Nota: il comando search potrebbe non funzionare su alcune versioni
+# Usa invece: https://pypi.org/</code></pre>
+        </section>
+
+        <!-- Requirements.txt -->
+        <section id="requirements">
+            <h2>📋 6. Creare/Aggiornare requirements.txt</h2>
+            <p>Il file <code>requirements.txt</code> elenca tutte le dipendenze del progetto con le loro versioni esatte.</p>
+
+            <div class="command-title">Genera il file requirements.txt:</div>
+            <pre><code>pip freeze > requirements.txt</code></pre>
+
+            <div class="success-box">
+                <strong>💡 Quando usarlo:</strong><br>
+                • Dopo aver installato nuove librerie<br>
+                • Prima di condividere il progetto<br>
+                • Prima di fare commit importanti
+            </div>
+
+            <div class="command-title">Esempio di requirements.txt:</div>
+            <pre><code>requests==2.31.0
+Pillow==10.0.0
+flet==0.10.0
+pandas==2.1.0</code></pre>
+        </section>
+
+        <!-- Deactivate venv -->
+        <section id="deactivate-venv">
+            <h2>⏸️ 7. Disattivare l'Ambiente Virtuale</h2>
+            <p>Quando hai finito di lavorare sul progetto, puoi disattivare la venv.</p>
+
+            <pre><code>deactivate</code></pre>
+
+            <p>Il prefisso <code>(.venv)</code> scomparirà dal terminale e tornerai all'ambiente Python di sistema.</p>
+
+            <div class="info-box">
+                <strong>💡 Nota:</strong> Non è obbligatorio disattivare la venv. Puoi semplicemente chiudere il terminale o attivare un'altra venv in un altro progetto.
+            </div>
+        </section>
+
+        <!-- Recreate Environment -->
+        <section id="recreate-env">
+            <h2>🔄 8. Ricreare l'Ambiente su un Altro PC</h2>
+            <p>Quando cloni il progetto su un nuovo computer o dopo aver condiviso il codice:</p>
+
+            <div class="command-title">Procedura completa:</div>
+            <pre><code># 1. Crea la venv
+python -m venv .venv
+
+# 2. Attivala (Windows PowerShell)
+.\.venv\Scripts\Activate.ps1
+
+# 3. Installa tutte le dipendenze da requirements.txt
+pip install -r requirements.txt</code></pre>
+
+            <div class="success-box">
+                <strong>✅ Fatto!</strong> Ora hai lo stesso ambiente del progetto originale.
+            </div>
+        </section>
+
+        <!-- Git Init -->
+        <section id="git-init">
+            <h2>🎯 9. Inizializzare Git</h2>
+            <p>Git ti permette di tracciare tutte le modifiche al codice e tornare indietro quando necessario.</p>
+
+            <div class="command-title">Inizializza il repository Git:</div>
+            <pre><code>git init</code></pre>
+
+            <h3>Creare il file .gitignore</h3>
+            <p>Il file <code>.gitignore</code> dice a Git quali file ignorare (non tracciare).</p>
+
+            <div class="command-title">Crea il file .gitignore nella root del progetto:</div>
+            <pre><code># File .gitignore per progetti Python
+
+# Ambiente virtuale
+.venv/
+venv/
+env/
+
+# File Python compilati
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Database locali
+*.db
+*.sqlite3
+
+# File di configurazione con segreti
+.env
+config.ini
+
+# Log
+*.log
+
+# Build
+dist/
+build/
+*.egg-info/</code></pre>
+
+            <h3>Primo commit</h3>
+            <pre><code># Aggiungi tutti i file (eccetto quelli in .gitignore)
+git add .
+
+# Crea il primo commit
+git commit -m "🎉 Inizializzazione progetto"</code></pre>
+
+            <div class="success-box">
+                <strong>✅ Repository creato!</strong> Ora Git sta tracciando il tuo progetto.
+            </div>
+        </section>
+
+        <!-- Git Status -->
+        <section id="git-status">
+            <h2>👀 10. Controllare Stato e Differenze</h2>
+            <p>Prima di salvare le modifiche, è importante vedere cosa è cambiato.</p>
+
+            <h3>Vedere lo stato dei file</h3>
+            <pre><code># Mostra file modificati, aggiunti, cancellati
+git status
+
+# Versione compatta
+git status -s</code></pre>
+
+            <h3>Vedere le differenze</h3>
+            <pre><code># Mostra tutte le modifiche non ancora in staging
+git diff
+
+# Mostra modifiche di un file specifico
+git diff nomefile.py
+
+# Mostra modifiche già in staging (dopo git add)
+git diff --staged
+
+# Mostra differenze con un commit specifico
+git diff ID_COMMIT</code></pre>
+
+            <div class="info-box">
+                <strong>💡 Colori in git diff:</strong><br>
+                🟢 <span style="color: #22c55e;">Linee verdi = aggiunte</span><br>
+                🔴 <span style="color: #ef4444;">Linee rosse = rimosse</span>
+            </div>
+        </section>
+
+        <!-- Git Commit -->
+        <section id="git-commit">
+            <h2>💾 11. Salvare le Modifiche (Commit)</h2>
+            <p>Quando hai completato una funzionalità o una modifica significativa, salvala con un commit.</p>
+
+            <div class="command-title">Workflow base:</div>
+            <pre><code># 1. Aggiungi i file modificati allo staging
+git add .
+
+# Oppure aggiungi file specifici
+git add nomefile.py altro_file.py
+
+# 2. Crea il commit con un messaggio descrittivo
+git commit -m "Descrizione della modifica"</code></pre>
+
+            <div class="command-title">Scorciatoie utili:</div>
+            <pre><code># Aggiungi e committa in un solo comando (solo file già tracciati)
+git commit -am "Messaggio del commit"
+
+# Modifica l'ultimo commit (es. hai dimenticato un file)
+git add file_dimenticato.py
+git commit --amend --no-edit
+
+# Modifica l'ultimo commit cambiando anche il messaggio
+git commit --amend -m "Nuovo messaggio"</code></pre>
+        </section>
+
+        <!-- Commit Messages -->
+        <section id="commit-messages">
+            <h2>✍️ 12. Best Practices: Messaggi di Commit</h2>
+            <p>Un buon messaggio di commit rende più facile capire cosa è cambiato e perché.</p>
+
+            <h3>Regole d'oro</h3>
+            <ul>
+                <li><strong>Usa il presente:</strong> "Aggiunge funzione" invece di "Aggiunta funzione"</li>
+                <li><strong>Sii specifico:</strong> "Corregge bug nel login" invece di "Fix"</li>
+                <li><strong>Mantienilo breve:</strong> Massimo 50 caratteri per il titolo</li>
+                <li><strong>Usa emoji (opzionale):</strong> Rende i commit più leggibili</li>
+            </ul>
+
+            <h3>Esempi di messaggi efficaci</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Emoji</th>
+                        <th>Tipo</th>
+                        <th>Esempio</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>✨</td>
+                        <td>Nuova feature</td>
+                        <td>✨ Aggiunge autenticazione utente</td>
+                    </tr>
+                    <tr>
+                        <td>🐛</td>
+                        <td>Bug fix</td>
+                        <td>🐛 Corregge crash al logout</td>
+                    </tr>
+                    <tr>
+                        <td>📝</td>
+                        <td>Documentazione</td>
+                        <td>📝 Aggiorna README con istruzioni</td>
+                    </tr>
+                    <tr>
+                        <td>🎨</td>
+                        <td>Stile/UI</td>
+                        <td>🎨 Migliora layout dashboard</td>
+                    </tr>
+                    <tr>
+                        <td>⚡</td>
+                        <td>Performance</td>
+                        <td>⚡ Ottimizza query database</td>
+                    </tr>
+                    <tr>
+                        <td>♻️</td>
+                        <td>Refactoring</td>
+                        <td>♻️ Riorganizza modulo autenticazione</td>
+                    </tr>
+                    <tr>
+                        <td>🔒</td>
+                        <td>Sicurezza</td>
+                        <td>🔒 Implementa validazione input</td>
+                    </tr>
+                    <tr>
+                        <td>🚀</td>
+                        <td>Deploy</td>
+                        <td>🚀 Deploy versione 1.0</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="warning-box">
+                <strong>❌ Da evitare:</strong><br>
+                • "Fix" / "Update" / "Modifiche"<br>
+                • "WIP" (Work In Progress) nei commit definitivi<br>
+                • Messaggi generici senza contesto
+            </div>
+        </section>
+
+        <!-- Git Log -->
+        <section id="git-log">
+            <h2>📜 13. Visualizzare lo Storico</h2>
+            <p>Consulta lo storico dei commit per vedere l'evoluzione del progetto.</p>
+
+            <div class="command-title">Visualizzazioni comuni:</div>
+            <pre><code># Lista compatta (un commit per riga)
+git log --oneline
+
+# Ultimi 5 commit
+git log --oneline -5
+
+# Con grafico dei branch
+git log --oneline --graph --all
+
+# Con informazioni dettagliate
+git log
+
+# Storico di un file specifico
+git log nomefile.py
+
+# Chi ha modificato cosa (annotazioni)
+git blame nomefile.py</code></pre>
+
+            <div class="command-title">Vedere le modifiche di un commit:</div>
+            <pre><code># Mostra cosa è cambiato in un commit specifico
+git show ID_COMMIT
+
+# Solo i nomi dei file modificati
+git show --name-only ID_COMMIT</code></pre>
+        </section>
+
+        <!-- Git Restore -->
+        <section id="git-restore">
+            <h2>↩️ 14. Ripristinare File</h2>
+            <p>Hai modificato qualcosa che non funziona? Torna alla versione precedente.</p>
+
+            <h3>Annullare modifiche non committate</h3>
+            <pre><code># Ripristina un file singolo all'ultimo commit
+git restore nomefile.py
+
+# Ripristina tutti i file modificati
+git restore .
+
+# Rimuovi un file dallo staging (dopo git add)
+git restore --staged nomefile.py</code></pre>
+
+            <h3>Ripristinare da un commit specifico</h3>
+            <pre><code># Ripristina un file da un commit passato
+git restore --source ID_COMMIT nomefile.py
+
+# Esempio pratico
+git restore --source a1b2c3d app.py</code></pre>
+
+            <div class="warning-box">
+                <strong>⚠️ Attenzione:</strong> <code>git restore</code> sovrascrive le modifiche non salvate. Non è reversibile! Usa <code>git diff</code> prima per verificare cosa perderai.
+            </div>
+        </section>
+
+        <!-- Git Reset -->
+        <section id="git-reset">
+            <h2>⏮️ 15. Tornare Indietro nel Tempo</h2>
+            <p>Vuoi annullare gli ultimi commit? Git reset ti permette di farlo.</p>
+
+            <h3>Tipi di reset</h3>
+            <pre><code># 1. Soft reset - mantiene modifiche e staging
+git reset --soft HEAD~1
+
+# 2. Mixed reset (default) - mantiene modifiche, rimuove staging
+git reset HEAD~1
+git reset --mixed HEAD~1
+
+# 3. Hard reset - CANCELLA TUTTO (modifiche + staging)
+git reset --hard HEAD~1</code></pre>
+
+            <div class="info-box">
+                <strong>💡 Cosa significa HEAD~N:</strong><br>
+                • <code>HEAD~1</code> = 1 commit indietro<br>
+                • <code>HEAD~3</code> = 3 commit indietro<br>
+                • <code>HEAD^</code> = equivalente a HEAD~1
+            </div>
+
+            <div class="command-title">Reset a un commit specifico:</div>
+            <pre><code># Torna a un commit specifico (prendine l'ID da git log)
+git reset --hard a1b2c3d</code></pre>
+
+            <div class="warning-box">
+                <strong>⚠️ PERICOLO:</strong> <code>git reset --hard</code> è irreversibile e cancella le modifiche. Usa con cautela!
+            </div>
+
+            <h3>Annullare un reset (reflog al salvataggio!)</h3>
+            <pre><code># Vedere la storia di tutti i movimenti HEAD
+git reflog
+
+# Tornare a uno stato precedente
+git reset --hard HEAD@{2}</code></pre>
+        </section>
+
+        <!-- Git Branch -->
+        <section id="git-branch">
+            <h2>🌿 16. Lavorare con i Branch</h2>
+            <p>I branch ti permettono di sviluppare feature in parallelo senza toccare il codice principale.</p>
+
+            <h3>Gestione branch</h3>
+            <pre><code># Vedere tutti i branch
+git branch
+
+# Creare un nuovo branch
+git branch nome-feature
+
+# Cambiare branch
+git checkout nome-feature
+
+# Creare e spostarsi su un nuovo branch (scorciatoia)
+git checkout -b nome-feature
+
+# Rinominare il branch corrente
+git branch -m nuovo-nome
+
+# Eliminare un branch
+git branch -d nome-feature
+
+# Eliminare forzatamente (se non ancora mergiato)
+git branch -D nome-feature</code></pre>
+
+            <h3>Merge dei branch</h3>
+            <pre><code># Spostarsi sul branch di destinazione (es. main)
+git checkout main
+
+# Fare il merge del branch feature
+git merge nome-feature
+
+# In caso di conflitti, risolvili manualmente e poi:
+git add .
+git commit -m "Risolve conflitti merge"</code></pre>
+
+            <div class="success-box">
+                <strong>✅ Workflow consigliato:</strong><br>
+                1. Crea branch per ogni feature: <code>git checkout -b feature-login</code><br>
+                2. Sviluppa e committa sulla feature<br>
+                3. Torna su main: <code>git checkout main</code><br>
+                4. Fai il merge: <code>git merge feature-login</code><br>
+                5. Elimina il branch: <code>git branch -d feature-login</code>
+            </div>
+        </section>
+
+        <!-- Git Remote -->
+        <section id="git-remote">
+            <h2>☁️ 17. Collegare GitHub/GitLab</h2>
+            <p>Carica il tuo progetto su GitHub, GitLab o Bitbucket per backup e collaborazione.</p>
+
+            <h3>Prima configurazione</h3>
+            <pre><code># Configura nome e email (una volta sola sul computer)
+git config --global user.name "Il Tuo Nome"
+git config --global user.email "tua@email.com"
+
+# Verifica configurazione
+git config --list</code></pre>
+
+            <h3>Collegare repository remoto</h3>
+            <pre><code># Aggiungi il repository remoto
+git remote add origin https://github.com/username/nome-repo.git
+
+# Verifica i remote configurati
+git remote -v
+
+# Cambiare URL del remote
+git remote set-url origin nuova-url</code></pre>
+
+            <h3>Push (caricare) le modifiche</h3>
+            <pre><code># Prima volta - imposta il branch upstream
+git push -u origin main
+
+# Successivamente - push semplice
+git push
+
+# Push di un branch specifico
+git push origin nome-branch
+
+# Push di tutti i branch
+git push --all
+
+# Push forzato (ATTENZIONE: sovrascrive il remoto)
+git push --force</code></pre>
+
+            <h3>Pull (scaricare) le modifiche</h3>
+            <pre><code># Scarica e integra le modifiche dal remoto
+git pull
+
+# Equivalente a:
+git fetch
+git merge origin/main</code></pre>
+
+            <h3>Clone (scaricare) un repository esistente</h3>
+            <pre><code># Clona un repository
+git clone https://github.com/username/nome-repo.git
+
+# Clona in una cartella specifica
+git clone https://github.com/username/nome-repo.git mia-cartella</code></pre>
+
+            <div class="info-box">
+                <strong>💡 SSH vs HTTPS:</strong><br>
+                • HTTPS: Semplice, richiede username/password<br>
+                • SSH: Più sicuro, richiede configurazione chiavi SSH<br>
+                <br>
+                Guida SSH: <a href="https://docs.github.com/en/authentication/connecting-to-github-with-ssh" style="color: var(--accent);">GitHub Docs</a>
+            </div>
+        </section>
+
+        <!-- Project Structure -->
+        <section id="project-structure">
+            <h2>📂 18. Struttura Progetto Consigliata</h2>
+            <p>Una struttura ben organizzata rende il progetto più manutenibile e professionale.</p>
+
+            <h3>Struttura base</h3>
+            <pre><code>NOME_PROGETTO/
+│
+├── .venv/                  # Ambiente virtuale (in .gitignore)
+├── .git/                   # Repository Git
+├── .gitignore              # File da ignorare
+│
+├── src/                    # Codice sorgente principale
+│   ├── __init__.py
+│   ├── main.py            # Entry point dell'applicazione
+│   ├── config.py          # Configurazioni
+│   └── utils/             # Funzioni utility
+│       ├── __init__.py
+│       └── helpers.py
+│
+├── tests/                  # Test automatizzati
+│   ├── __init__.py
+│   └── test_main.py
+│
+├── data/                   # File di dati (CSV, JSON, etc)
+│   └── sample.csv
+│
+├── docs/                   # Documentazione
+│   └── guida.md
+│
+├── requirements.txt        # Dipendenze Python
+├── README.md              # Descrizione del progetto
+└── LICENSE                # Licenza (se pubblico)</code></pre>
+
+            <h3>Struttura per applicazioni più complesse</h3>
+            <pre><code>NOME_PROGETTO/
+│
+├── .venv/
+├── .git/
+├── .gitignore
+│
+├── app/                    # Applicazione principale
+│   ├── __init__.py
+│   ├── models/            # Modelli dati
+│   ├── views/             # UI/Route
+│   ├── controllers/       # Logica business
+│   └── static/            # CSS, JS, immagini
+│       ├── css/
+│       ├── js/
+│       └── images/
+│
+├── config/                 # File di configurazione
+│   ├── development.py
+│   └── production.py
+│
+├── tests/
+├── docs/
+├── requirements.txt
+├── requirements-dev.txt   # Dipendenze solo per sviluppo
+├── README.md
+└── setup.py              # Per installazione come pacchetto</code></pre>
+
+            <div class="success-box">
+                <strong>✅ Best Practices:</strong><br>
+                • Separa codice, test, dati e docs<br>
+                • Usa nomi descrittivi per file e cartelle<br>
+                • Mantieni un README.md aggiornato<br>
+                • Non committare file sensibili (.env, password, API keys)
+            </div>
+        </section>
+
+        <!-- Workflow -->
+        <section id="workflow">
+            <h2>🔄 19. Workflow Consigliato</h2>
+            <p>Una routine di lavoro consistente migliora produttività e qualità del codice.</p>
+
+            <h3>Workflow giornaliero</h3>
+            <div class="command-title">1. Inizio giornata - Aggiorna il progetto:</div>
+            <pre><code># Se lavori con un team
+git pull
+
+# Attiva la venv
+.\.venv\Scripts\Activate.ps1</code></pre>
+
+            <div class="command-title">2. Durante lo sviluppo:</div>
+            <pre><code># Controlla spesso lo stato
+git status
+
+# Vedi cosa è cambiato
+git diff
+
+# Commit frequenti (logica atomica)
+git add .
+git commit -m "✨ Aggiunge validazione form"</code></pre>
+
+            <div class="command-title">3. Fine giornata - Salva tutto:</div>
+            <pre><code># Aggiorna requirements se hai installato librerie
+pip freeze > requirements.txt
+
+# Commit finale
+git add .
+git commit -m "📝 Fine giornata: funzionalità X completata"
+
+# Push al remoto (se configurato)
+git push</code></pre>
+
+            <h3>Quando committare?</h3>
+            <div class="success-box">
+                <strong>✅ Committa quando:</strong><br>
+                • Hai completato una funzionalità che funziona<br>
+                • Hai corretto un bug<br>
+                • Prima di provare modifiche rischiose<br>
+                • Prima di pause lunghe (pranzo, fine giornata)<br>
+                • Il codice è testato e funzionante
+            </div>
+
+            <div class="warning-box">
+                <strong>❌ Non committare:</strong><br>
+                • Codice che non compila o con errori<br>
+                • Modifiche parziali non testate<br>
+                • File sensibili (password, API keys)<br>
+                • File temporanei o di cache
+            </div>
+        </section>
+
+        <!-- Quick Start -->
+        <section id="quick-start">
+            <h2>🚀 20. Quick Start - Comandi Rapidi</h2>
+            <p>Copia-incolla questi comandi per iniziare velocemente un nuovo progetto.</p>
+
+            <div class="command-title">Setup completo nuovo progetto:</div>
+            <pre><code># 1. Crea cartella e entra
+mkdir mio-progetto
+cd mio-progetto
+
+# 2. Crea venv
+python -m venv .venv
+
+# 3. Attiva venv (Windows PowerShell)
+.\.venv\Scripts\Activate.ps1
+
+# 4. Installa librerie base
+pip install requests pillow
+
+# 5. Genera requirements.txt
+pip freeze > requirements.txt
+
+# 6. Inizializza Git
+git init
+
+# 7. Crea .gitignore
+echo ".venv/" > .gitignore
+echo "__pycache__/" >> .gitignore
+echo "*.pyc" >> .gitignore
+echo ".vscode/" >> .gitignore
+
+# 8. Primo commit
+git add .
+git commit -m "🎉 Inizializzazione progetto"</code></pre>
+
+            <div class="command-title">Comandi più usati (da tenere a portata):</div>
+            <pre><code># Python/venv
+python -m venv .venv          # Crea venv
+.\.venv\Scripts\Activate.ps1  # Attiva (PS)
+pip install libreria          # Installa
+pip freeze > requirements.txt # Salva dipendenze
+deactivate                    # Disattiva venv
+
+# Git base
+git status                    # Stato
+git add .                     # Staging tutto
+git commit -m "messaggio"     # Commit
+git log --oneline            # Storico
+git push                      # Carica su remote
+
+# Git recovery
+git restore file.py           # Annulla modifiche
+git restore .                 # Annulla tutto
+git reset --soft HEAD~1       # Annulla ultimo commit
+git reflog                    # Storia completa
+
+# Git branch
+git checkout -b feature-x     # Crea branch
+git checkout main             # Torna a main
+git merge feature-x           # Merge branch
+git branch -d feature-x       # Elimina branch</code></pre>
+        </section>
+
+        <!-- Troubleshooting -->
+        <section id="troubleshooting">
+            <h2>🔧 21. Troubleshooting Comune</h2>
+            <p>Soluzioni ai problemi più frequenti.</p>
+
+            <h3>❓ Python non trova i moduli installati</h3>
+            <div class="warning-box">
+                <strong>Problema:</strong> <code>ModuleNotFoundError: No module named 'requests'</code>
+            </div>
+            <pre><code># Verifica che la venv sia attiva
+# Dovresti vedere (.venv) nel terminale
+
+# Se non è attiva, attivala
+.\.venv\Scripts\Activate.ps1
+
+# Verifica che il modulo sia installato nella venv corretta
+pip list | grep requests
+
+# Reinstalla se necessario
+pip install requests</code></pre>
+
+            <h3>❓ Git dice "fatal: not a git repository"</h3>
+            <pre><code># Sei nella cartella giusta?
+pwd  # Linux/Mac
+cd   # Windows
+
+# Se sei nella cartella corretta ma Git non è inizializzato:
+git init</code></pre>
+
+            <h3>❓ PowerShell blocca l'attivazione della venv</h3>
+            <pre><code># Esegui questo comando una volta:
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+
+# Poi riprova
+.\.venv\Scripts\Activate.ps1</code></pre>
+
+            <h3>❓ Conflitti durante git merge</h3>
+            <pre><code># Git ti dirà quali file hanno conflitti
+git status
+
+# Apri i file e cerca questi marker:
+# <<<<<<< HEAD
+# Il tuo codice
+# =======
+# Codice dal branch da mergere
+# >>>>>>> nome-branch
+
+# Risolvi manualmente, poi:
+git add file-risolto.py
+git commit -m "Risolve conflitti merge"</code></pre>
+
+            <h3>❓ Ho committato un file per errore</h3>
+            <pre><code># Se non hai ancora fatto push:
+git reset --soft HEAD~1
+git restore --staged file-da-rimuovere.py
+git commit -m "Commit corretto"
+
+# Se hai già fatto push (sconsigliato, ma possibile):
+git rm --cached file-sensibile.txt
+git commit -m "Rimuove file sensibile"
+git push</code></pre>
+
+            <h3>❓ Voglio eliminare tutti i commit e ricominciare</h3>
+            <div class="warning-box">
+                <strong>⚠️ ATTENZIONE:</strong> Questo cancella TUTTA la storia Git!
+            </div>
+            <pre><code># Backup di sicurezza
+git branch backup-$(date +%Y%m%d)
+
+# Elimina la cartella .git
+rm -rf .git  # Linux/Mac
+rmdir /s .git  # Windows
+
+# Reinizializza Git
+git init
+git add .
+git commit -m "🎉 Nuovo inizio"</code></pre>
+
+            <h3>❓ pip install è lento o fallisce</h3>
+            <pre><code># Prova con un mirror più veloce (Cina/Asia)
+pip install --index-url https://pypi.tuna.tsinghua.edu.cn/simple requests
+
+# Oppure aggiorna pip stesso
+python -m pip install --upgrade pip
+
+# In caso di problemi SSL:
+pip install --trusted-host pypi.org --trusted-host files.pythonhosted.org requests</code></pre>
+
+            <h3>❓ Spazio disco pieno (venv troppo grandi)</h3>
+            <pre><code># Trova e rimuovi venv inutilizzate
+# Windows PowerShell
+Get-ChildItem -Path D:\ProgettiPython -Directory -Recurse -Filter ".venv" | Select-Object FullName
+
+# Linux/Mac
+find ~/progetti-python -type d -name ".venv"
+
+# Poi elimina manualmente quelle che non servono più</code></pre>
+
+            <h3>❓ Voglio vedere chi ha modificato una riga</h3>
+            <pre><code># Git blame mostra autore e commit per ogni riga
+git blame nomefile.py
+
+# Versione più leggibile
+git blame -L 10,20 nomefile.py  # Solo righe 10-20</code></pre>
+        </section>
+
+        <!-- Footer -->
+        <section style="margin-top: 6rem; padding-top: 2rem; border-top: 2px solid var(--border);">
+            <div class="info-box">
+                <strong>📚 Risorse aggiuntive:</strong><br>
+                • <a href="https://docs.python.org/" style="color: var(--accent);">Documentazione Python</a><br>
+                • <a href="https://git-scm.com/doc" style="color: var(--accent);">Documentazione Git</a><br>
+                • <a href="https://realpython.com/" style="color: var(--accent);">Real Python - Tutorial</a><br>
+                • <a href="https://github.com/" style="color: var(--accent);">GitHub</a><br>
+                • <a href="https://about.gitlab.com/" style="color: var(--accent);">GitLab</a>
+            </div>
+            <p style="text-align: center; margin-top: 2rem; color: var(--text-secondary);">
+                Creato con ❤️ per semplificare lo sviluppo Python
+            </p>
+        </section>
+    </main>
+
+    <!-- Scroll to top button -->
+    <button class="scroll-top" id="scrollTop">↑</button>
+
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+        const scrollTop = document.getElementById('scrollTop');
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            body.setAttribute('data-theme', newTheme);
+            themeToggle.textContent = newTheme === 'dark' ? '🌙' : '☀️';
+        });
+
+        // Menu Toggle (Mobile)
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+        });
+
+        // Close sidebar when clicking a link (mobile)
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 968) {
+                    sidebar.classList.remove('active');
+                }
+            });
+        });
+
+        // Active nav link on scroll
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (pageYOffset >= (sectionTop - 100)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('active');
+                }
+            });
+
+            // Show/hide scroll to top button
+            if (window.pageYOffset > 300) {
+                scrollTop.classList.add('visible');
+            } else {
+                scrollTop.classList.remove('visible');
+            }
+        });
+
+        // Scroll to top
+        scrollTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Search functionality
+        const searchInput = document.getElementById('searchInput');
+        let searchTimeout;
+
+        searchInput.addEventListener('input', (e) => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                performSearch(e.target.value);
+            }, 300);
+        });
+
+        function performSearch(query) {
+            // Remove previous highlights
+            removeHighlights();
+
+            if (query.trim() === '') return;
+
+            const mainContent = document.querySelector('.main-content');
+            const regex = new RegExp(`(${escapeRegex(query)})`, 'gi');
+            let firstMatch = null;
+
+            // Search in text nodes
+            function highlightNode(node) {
+                if (node.nodeType === 3) { // Text node
+                    const text = node.textContent;
+                    if (regex.test(text)) {
+                        const span = document.createElement('span');
+                        span.innerHTML = text.replace(regex, '<span class="highlight">$1</span>');
+                        node.parentNode.replaceChild(span, node);
+                        if (!firstMatch) {
+                            firstMatch = span.querySelector('.highlight');
+                        }
+                    }
+                } else if (node.nodeType === 1 && node.childNodes) {
+                    // Skip code blocks to avoid highlighting in code
+                    if (node.tagName !== 'CODE' && node.tagName !== 'PRE') {
+                        Array.from(node.childNodes).forEach(child => highlightNode(child));
+                    }
+                }
+            }
+
+            Array.from(mainContent.children).forEach(section => {
+                if (section.tagName === 'SECTION') {
+                    highlightNode(section);
+                }
+            });
+
+            // Scroll to first match
+            if (firstMatch) {
+                firstMatch.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function removeHighlights() {
+            document.querySelectorAll('.highlight').forEach(highlight => {
+                const parent = highlight.parentNode;
+                parent.replaceChild(document.createTextNode(highlight.textContent), highlight);
+                parent.normalize();
+            });
+        }
+
+        function escapeRegex(string) {
+            return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        // Clear search on escape
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                searchInput.value = '';
+                removeHighlights();
+            }
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
